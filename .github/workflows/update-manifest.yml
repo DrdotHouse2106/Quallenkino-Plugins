@@ -1,14 +1,16 @@
 # Aktualisiert manifest.json aus den Repository-Dateien aller Plugins (siehe sources.json).
-# Läuft alle 15 Minuten, bei Änderungen an sources.json und auf Knopfdruck
-# (Actions → Manifest aktualisieren → Run workflow).
+# Läuft stündlich (als Reserve), bei Änderungen an sources.json, overrides.json oder dem Skript
+# und auf Knopfdruck (Actions → Manifest aktualisieren → Run workflow). Ein Plugin-Repo kann den
+# Lauf nach einer Veröffentlichung selbst anstoßen (workflow_dispatch über die GitHub-API; es braucht
+# dafür ein Token mit Zugriff auf dieses Repo – siehe README).
 name: Manifest aktualisieren
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '23 * * * *'   # stündlich, bewusst nicht zur vollen Stunde (dann ist bei GitHub Andrang)
   push:
     branches: [main]
-    paths: ['sources.json', 'scripts/**']
+    paths: ['sources.json', 'overrides.json', 'scripts/**']
   workflow_dispatch:
 
 permissions:
