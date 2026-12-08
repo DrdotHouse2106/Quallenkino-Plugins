@@ -28,7 +28,8 @@ Hast du bisher die Repositories der einzelnen Plugins eingetragen, kannst du die
 ## So funktioniert es
 
 - Jedes Plugin pflegt weiterhin seine eigene Repository-Datei in seinem eigenen GitHub-Repository.
-- Die GitHub Action [`update-manifest.yml`](.github/workflows/update-manifest.yml) liest diese Dateien **alle 15 Minuten** ein (GitHub kann zeitgesteuerte Läufe verzögern) und fügt sie zu `manifest.json` zusammen. Sofort aktualisieren: **Actions → Manifest aktualisieren → Run workflow**.
+- Die GitHub Action [`update-manifest.yml`](.github/workflows/update-manifest.yml) liest diese Dateien **stündlich** ein (GitHub kann zeitgesteuerte Läufe verzögern) und fügt sie zu `manifest.json` zusammen – außerdem nach jeder Änderung an `sources.json`, `overrides.json` oder dem Skript. Sofort aktualisieren: **Actions → Manifest aktualisieren → Run workflow**.
+- Ein Plugin-Repository kann den Lauf nach einer Veröffentlichung selbst anstoßen, dann steht die neue Version nach wenigen Minuten im Katalog: im Release-Workflow als letzten Schritt `gh workflow run update-manifest.yml --repo DrdotHouse2106/Quallenkino-Plugins --ref main` aufrufen. Das eingebaute `GITHUB_TOKEN` reicht dafür nicht (es gilt nur für das eigene Repository); nötig ist ein fein abgestuftes Token, das nur für dieses Repository „Actions: Lesen und Schreiben“ darf, als Secret im Plugin-Repository. Ohne das greift der stündliche Lauf.
 - Ist eine Quelle nicht erreichbar oder fehlerhaft, behalten ihre Plugins den bisherigen Stand – es verschwindet nie ein Plugin aus dem Katalog, und die übrigen Quellen werden trotzdem aktualisiert. Der Lauf zeigt dann eine Warnung.
 - Neue Versionen werden vor der Aufnahme heruntergeladen und ihre MD5-Prüfsumme kontrolliert. Passt sie nicht zum Paket, wird die Quelle übersprungen. Heruntergeladen werden höchstens 5 MB je Repository-Datei und 100 MB je Paket; Größeres gilt als fehlerhaft.
 
@@ -43,8 +44,11 @@ In [`sources.json`](sources.json) einen Eintrag `{ "url": "<Adresse der Reposito
 Lokal testen:
 
 ```bash
-python3 scripts/merge_manifests.py
+python3 -m unittest discover -s scripts   # Tests (ohne Netz)
+python3 scripts/merge_manifests.py        # Katalog aus den Quellen neu erzeugen
 ```
+
+Die Tests laufen auch bei jedem Pull Request und Push ([`tests.yml`](.github/workflows/tests.yml)). Sie prüfen das Skript und die Dateien hier: gültige `sources.json`, Overrides nur für vorhandene Plugins, jedes Bild in `images/` wird verwendet.
 
 ## Unterstützen
 
